@@ -1,0 +1,18 @@
+# Arquivos temporarios do R e RStudio
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+
+# Arquivos temporarios de LaTeX (caso o relatorio seja compilado em LaTeX)
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# Arquivos temporarios do sistema operacional
+.DS_Store
+Thumbs.db
