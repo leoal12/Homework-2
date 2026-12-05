@@ -8,7 +8,7 @@ Repositório do Trabalho Computacional 2 da disciplina **Estatística para Engen
 | :--- | :---: | :--- |
 | Gabriel Sampaio | 580201 | *(a preencher)* |
 | João Pedro Alencar | 582416 | *(a preencher)* |
-| Leonardo Alves | 580988 | Estrutura do repositório e Questão 1 (código em R e gráficos) |
+| Leonardo Alves | 580988 | Estrutura do repositório e Questão 1 (código em R, gráficos e relatório em LaTeX/PDF) |
 | Noah Antunes | 582280 | *(a preencher)* |
 
 > **Parâmetro da equipe (Questão 1):** maior matrícula $M = 582416 \implies M \bmod 100 = 16 \implies p = 0.05 + \frac{16}{200} = 0.13$.
@@ -18,10 +18,15 @@ Repositório do Trabalho Computacional 2 da disciplina **Estatística para Engen
 ```text
 Homework-2/
 ├── R/
-│   └── questao1.R      # Código em R da Questão 1
+│   └── questao1.R              # Código em R da Questão 1
 ├── figures/
-│   ├── q1_pmf.png      # Gráfico da PMF de X ~ Bin(50, 0.13)
-│   └── q1_cdf.png      # Gráfico da CDF de X ~ Bin(50, 0.13)
+│   ├── q1_pmf.png              # Gráfico da PMF de X ~ Bin(50, 0.13)
+│   └── q1_cdf.png              # Gráfico da CDF de X ~ Bin(50, 0.13)
+├── report/
+│   ├── main.tex                # Arquivo principal do relatório em LaTeX
+│   ├── main.pdf                # Relatório compilado em PDF
+│   └── sections/
+│       └── questao1.tex        # Seção da Questão 1
 ├── README.md
 └── .gitignore
 ```
@@ -29,7 +34,8 @@ Homework-2/
 ## Dependências e Execução
 
 * **R** (testado em R 4.6.1).
-* **Pacotes externos:** nenhum obrigatório para a Questão 1 (utiliza apenas R base).
+* **Pacotes externos (análise):** nenhum obrigatório para a Questão 1 (utiliza apenas R base).
+* **Compilação do relatório (opcional):** `pdfLaTeX` (por exemplo, via Overleaf ou `tinytex` no R).
 
 Para executar o script da Questão 1 a partir da raiz do repositório:
 
@@ -38,3 +44,9 @@ Rscript R/questao1.R
 ```
 
 O script exibe os cálculos no console e salva os gráficos em `figures/`.
+
+Para recompilar o PDF do relatório a partir de `report/`:
+
+```bash
+Rscript -e "tinytex::pdflatex('main.tex')"
+```

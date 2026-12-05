@@ -1,0 +1,113 @@
+\documentclass[11pt,a4paper]{article}
+
+% Codificacao e idioma (compativel com pdfLaTeX / Overleaf)
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+
+% Tipografia limpa (Latin Modern + Helvetica para titulos)
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% Margens e espacamento
+\usepackage[top=2.2cm, bottom=2.2cm, left=2.4cm, right=2.4cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+% Matematica, tabelas e figuras
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\graphicspath{{../figures/}{figures/}}
+\usepackage{float}
+\usepackage[font=small, labelfont=bf]{caption}
+
+% Paleta propria (azul-petroleo discreto) e links
+\usepackage[table]{xcolor}
+\definecolor{accent}{HTML}{1B4965}
+\definecolor{softbg}{HTML}{F0F4F8}
+\definecolor{muted}{HTML}{5C6B73}
+
+\usepackage[
+  colorlinks=true,
+  linkcolor=accent,
+  urlcolor=accent,
+  citecolor=accent
+]{hyperref}
+
+% Estilo proprio de secoes (sem copiar layout de capa/cabecalho de terceiros)
+\usepackage{titlesec}
+\titleformat{\section}
+  {\Large\bfseries\sffamily\color{accent}}
+  {\thesection}{0.7em}{}[\vspace{-0.35em}\color{accent!35}\titlerule]
+\titleformat{\subsection}
+  {\large\bfseries\sffamily\color{accent!90!black}}
+  {\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\sffamily\color{black!85}}
+  {\thesubsubsection}{0.5em}{}
+
+% Cabecalho e rodape minimalistas
+\usepackage{fancyhdr}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted} TI0111 — Estatística para Engenharia}
+\fancyhead[R]{\small\sffamily\color{muted} Homework 2}
+\fancyfoot[C]{\small\sffamily\color{muted} \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Macro auxiliar para codigo inline
+\newcommand{\rcode}[1]{\texttt{#1}}
+
+\begin{document}
+
+% Bloco de titulo compacto estilo artigo tecnico (primeira pagina)
+\thispagestyle{plain}
+\noindent
+{\color{accent}\rule{\linewidth}{2pt}}\\[0.5em]
+{\sffamily\footnotesize\bfseries\color{accent} UNIVERSIDADE FEDERAL DO CEARÁ — DEPARTAMENTO DE ENGENHARIA DE TELEINFORMÁTICA}\\[0.2em]
+{\sffamily\small\color{muted} TI0111 — Estatística para Engenharia \quad|\quad Semestre 2026.2}\\[0.85em]
+{\sffamily\LARGE\bfseries Homework 2 — Relatório Técnico}\\[0.3em]
+{\sffamily\normalsize\color{muted} Variáveis Aleatórias Discretas e Contínuas, Estimação de Parâmetros e Regressão Linear}\\[0.85em]
+
+\begin{tabular}{@{}p{0.46\linewidth} p{0.51\linewidth}@{}}
+  \textbf{\sffamily Equipe} & \textbf{\sffamily Repositório Git} \\
+  Gabriel Sampaio — 580201 & \url{https://github.com/leoal12/Homework-2} \\
+  João Pedro Alencar — 582416 & \\
+  Leonardo Alves — 580988 & \textbf{\sffamily Ferramenta Computacional} \\
+  Noah Antunes — 582280 & R (versão 4.6.1, R base) \\
+\end{tabular}\\[0.5em]
+{\color{accent!40}\rule{\linewidth}{0.8pt}}
+
+\vspace{1em}
+
+% ==============================================================================
+% Secoes do relatorio (uma por questao para facilitar trabalho em equipe no Git)
+% ==============================================================================
+\input{sections/questao1}
+
+% Os demais integrantes podem descomentar e incluir suas secoes aqui:
+% \input{sections/questao2}
+% \input{sections/questao3}
+% \input{sections/questao4}
+
+% ==============================================================================
+% Referencias
+% ==============================================================================
+\section*{Referências}
+\addcontentsline{toc}{section}{Referências}
+
+\begin{enumerate}
+  \item MULAS, M. \textit{Notas de aula da disciplina de Estatística para Engenharia (TI0111)}. Universidade Federal do Ceará (UFC), 2026.2.
+  \item ROSS, S. M. \textit{Probabilidade: um curso moderno com aplicações}. 8. ed. Porto Alegre: Bookman, 2010.
+  \item PISHRO-NIK, H. \textit{Introduction to Probability, Statistics, and Random Processes}. Kappa Research, 2014.
+  \item BLITZSTEIN, J. K.; HWANG, J. \textit{Introduction to Probability}. 2. ed. Boca Raton: CRC Press, 2019.
+  \item R CORE TEAM. \textit{R: A Language and Environment for Statistical Computing}. R Foundation for Statistical Computing, Vienna, 2026. Disponível em: \url{https://www.R-project.org/}.
+\end{enumerate}
+
+\end{document}

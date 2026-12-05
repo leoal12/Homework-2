@@ -1,0 +1,211 @@
+\section{Questão 1 — Modelagem de Requisições e Estimação por Máxima Verossimilhança}
+
+Esta seção modela o número de requisições de um serviço web que exigem processamento adicional no servidor, analisa suas características probabilísticas e estima o parâmetro de probabilidade do modelo por máxima verossimilhança. Na análise probabilística, considera-se o modelo teórico de um lote fixo de $n = 50$ requisições independentes; na etapa de inferência, utiliza-se uma amostra simulada de $50$ observações independentes e identicamente distribuídas (i.i.d.) de Bernoulli.
+
+Os cálculos computacionais e gráficos foram desenvolvidos em \textbf{R} (versão 4.6.1), usando exclusivamente recursos do \textbf{R base} (\rcode{dbinom}, \rcode{pbinom}, \rcode{rbinom}, \rcode{plot}, \rcode{stepfun} e \rcode{optimize}), sem pacotes externos. A implementação completa encontra-se em \rcode{R/questao1.R}. Os métodos empregados seguem o conteúdo abordado nas aulas da disciplina.
+
+Para obter a probabilidade específica da equipe segundo a Equação (1) do enunciado, identifica-se inicialmente a maior matrícula dentre os integrantes:
+\[
+  M = \max(580201,\; 582416,\; 580988,\; 582280) = 582416.
+\]
+Calculando o resto da divisão de $M$ por $100$ (em R, \rcode{M \%\% 100}), obtém-se $M \bmod 100 = 16$, resultando em:
+\[
+  p = 0{,}05 + \frac{M \bmod 100}{200} = 0{,}05 + \frac{16}{200} = 0{,}05 + 0{,}08 = 0{,}13.
+\]
+No script \rcode{R/questao1.R}, esses valores estão armazenados nas variáveis \rcode{M}, \rcode{p} e \rcode{n} ($n = 50$).
+
+% ------------------------------------------------------------------------------
+\subsection{Distribuição de Probabilidade, Parâmetros, PMF e Suporte}
+
+Seja $X$ a variável aleatória discreta que representa o número de requisições com processamento adicional em um lote de $n = 50$ requisições. O modelo adequado para $X$ é a \textbf{distribuição Binomial}:
+\[
+  X \sim \text{Bin}(n = 50,\; p = 0{,}13).
+\]
+
+A escolha justifica-se porque o problema atende integralmente às hipóteses do modelo Binomial:
+\begin{itemize}
+  \item o número de ensaios é fixo e conhecido de antemão ($n = 50$ requisições);
+  \item cada requisição constitui um ensaio de Bernoulli com dois resultados mutuamente exclusivos: exige processamento adicional (sucesso, $1$) ou não exige (falha, $0$);
+  \item a probabilidade de sucesso $p = 0{,}13$ permanece constante em todas as requisições;
+  \item as requisições são independentes entre si, isto é, o resultado de uma requisição não altera as probabilidades das demais.
+\end{itemize}
+
+Como $X$ contabiliza o total de sucessos em $n$ ensaios de Bernoulli independentes, seu suporte é o conjunto finito $R_X = \{0, 1, 2, \dots, 50\}$ e sua função massa de probabilidade (PMF) é dada por:
+\[
+  P_X(k) = P(X = k) =
+  \begin{cases}
+    \dbinom{50}{k} (0{,}13)^k (0{,}87)^{50 - k}, & k \in \{0, 1, 2, \dots, 50\}, \\[8pt]
+    0, & \text{caso contrário.}
+  \end{cases}
+\]
+
+Em R, o vetor de probabilidades \rcode{prob <- dbinom(0:50, size = 50, prob = 0.13)} confirma numericamente as duas condições de validade de uma PMF: todos os valores são não negativos e \rcode{sum(prob) = 1}.
+
+% ------------------------------------------------------------------------------
+\subsection{Representação Gráfica da PMF e da CDF}
+
+As Figuras~\ref{fig:q1_pmf} e~\ref{fig:q1_cdf} apresentam a PMF e a CDF de $X \sim \text{Bin}(50, 0{,}13)$, geradas em R base por meio de \rcode{plot(..., type = "h")} combinado com \rcode{points()} para a PMF e de \rcode{stepfun()} combinado com \rcode{plot.stepfun()} para a CDF.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.74\textwidth]{q1_pmf.png}
+  \caption{Função Massa de Probabilidade (PMF) de $X \sim \text{Bin}(50, 0{,}13)$, representada por hastes verticais sobre o suporte $R_X = \{0, 1, \dots, 50\}$.}
+  \label{fig:q1_pmf}
+\end{figure}
+
+Na Figura~\ref{fig:q1_pmf}, o uso de hastes verticais evidencia o caráter discreto de $X$, cuja massa de probabilidade existe apenas nos valores inteiros do suporte. A distribuição concentra-se majoritariamente entre $x = 2$ e $x = 12$, atingindo seu máximo em $x = 6$ ($P_X(6) \approx 0{,}1674$), seguido por $x = 7$ ($P_X(7) \approx 0{,}1572$). Observa-se uma leve assimetria à direita, característica esperada em distribuições Binomiais com $p < 0{,}5$. A partir de $x = 16$, as probabilidades tornam-se visualmente desprezíveis.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.74\textwidth]{q1_cdf.png}
+  \caption{Função de Distribuição Acumulada (CDF) de $X \sim \text{Bin}(50, 0{,}13)$, representada como função em escada contínua à direita.}
+  \label{fig:q1_cdf}
+\end{figure}
+
+Na Figura~\ref{fig:q1_cdf}, a CDF $F_X(x) = P(X \le x)$ exibe o formato de escada contínuo à direita: permanece nula para $x < 0$, salta em cada ponto $x_k \in R_X$ por um incremento exatamente igual a $P_X(x_k)$ e cresce de forma mais acentuada entre $x = 3$ e $x = 11$. Já em $x = 14$ a probabilidade acumulada alcança $F_X(14) \approx 0{,}9987$, estabilizando visualmente no patamar unitário bem antes de $x = 50$.
+
+% ------------------------------------------------------------------------------
+\subsection{Valor Esperado, Variância e Desvio Padrão}
+
+Para $X \sim \text{Bin}(n, p)$, o valor esperado, a variância e o desvio padrão teóricos são obtidos diretamente pelos parâmetros do modelo:
+\begin{align*}
+  E[X] &= np = 50 \times 0{,}13 = 6{,}5, \\
+  \text{Var}(X) &= np(1 - p) = 50 \times 0{,}13 \times 0{,}87 = 5{,}655, \\
+  \text{DP}(X) &= \sqrt{\text{Var}(X)} = \sqrt{5{,}655} \approx 2{,}378024.
+\end{align*}
+
+Para fins de verificação computacional em \rcode{R/questao1.R}, as mesmas medidas foram avaliadas pelas fórmulas fechadas (\rcode{E\_X}, \rcode{Var\_X}, \rcode{DP\_X}) e também pela definição direta a partir da PMF, $E[X] = \sum_{x=0}^{50} x P_X(x)$ e $\text{Var}(X) = \sum_{x=0}^{50} (x - E[X])^2 P_X(x)$ (\rcode{E\_X\_pmf}, \rcode{Var\_X\_pmf}, \rcode{DP\_X\_pmf}). A Tabela~\ref{tab:q1_momentos} compara os resultados.
+
+\begin{table}[H]
+  \centering
+  \caption{Comparação entre os cálculos teóricos e os resultados em R para $X \sim \text{Bin}(50, 0{,}13)$.}
+  \label{tab:q1_momentos}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    \rowcolor{softbg}
+    \textbf{Medida} & \textbf{Cálculo Teórico} & \textbf{Resultado em R (via PMF)} \\
+    \midrule
+    Valor esperado $E[X]$ & $6{,}500000$ & $6{,}500000$ \\
+    Variância $\text{Var}(X)$ & $5{,}655000$ & $5{,}655000$ \\
+    Desvio padrão $\text{DP}(X)$ & $2{,}378024$ & $2{,}378024$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Há concordância exata entre o desenvolvimento teórico e o cálculo em R. No contexto do servidor, esperam-se em média $6{,}5$ requisições com processamento adicional por lote de $50$ requisições, com dispersão típica em torno dessa média de aproximadamente $2{,}38$ requisições.
+
+% ------------------------------------------------------------------------------
+\subsection{Cálculo de Probabilidades}
+
+Por se tratar de uma variável aleatória discreta com suporte inteiro, a distinção entre desigualdades estritas ($<$) e não estritas ($\le$) é determinante na escrita de cada evento:
+
+\begin{enumerate}
+  \item[(a)] \textbf{$P(X \ge 20)$:} aplicando a regra do complementar,
+  \[
+    P(X \ge 20) = 1 - P(X \le 19) = 1 - F_X(19) = \sum_{k=20}^{50} \binom{50}{k} (0{,}13)^k (0{,}87)^{50 - k}.
+  \]
+  Em R, tanto \rcode{pbinom(19, size = 50, prob = 0.13, lower.tail = FALSE)} (variável \rcode{p\_a}) quanto \rcode{sum(dbinom(20:50, size = 50, prob = 0.13))} (\rcode{p\_a\_pmf}) fornecem $1{,}7367 \times 10^{-6}$.
+
+  \item[(b)] \textbf{$P(30 < X < 43)$:} como $X$ assume apenas valores inteiros, $\{30 < X < 43\}$ equivale a $\{31 \le X \le 42\}$, de modo que:
+  \[
+    P(30 < X < 43) = F_X(42) - F_X(30) = \sum_{k=31}^{42} \binom{50}{k} (0{,}13)^k (0{,}87)^{50 - k}.
+  \]
+  Em R, a soma direta pela PMF (\rcode{p\_b <- sum(dbinom(31:42, size = 50, prob = 0.13))}) e a diferença pela cauda superior (\rcode{p\_b\_tail}, utilizando \rcode{lower.tail = FALSE}) resultam igualmente em $8{,}0554 \times 10^{-16}$. Essa formulação evita o erro de cancelamento numérico que ocorreria ao calcular \rcode{pbinom(42, 50, 0.13) - pbinom(30, 50, 0.13)}, pois ambos os valores acumulados são indistinguíveis de $1$ em precisão finita.
+
+  \item[(c)] \textbf{$P(X = 31)$:} avaliando diretamente a PMF,
+  \[
+    P(X = 31) = \binom{50}{31} (0{,}13)^{31} (0{,}87)^{19} \approx 7{,}3463 \times 10^{-16},
+  \]
+  em total acordo com \rcode{p\_c <- dbinom(31, size = 50, prob = 0.13)}.
+\end{enumerate}
+
+A Tabela~\ref{tab:q1_probs} sintetiza as probabilidades calculadas.
+
+\begin{table}[H]
+  \centering
+  \caption{Probabilidades calculadas para $X \sim \text{Bin}(50, 0{,}13)$ e comparação entre formulação teórica e R.}
+  \label{tab:q1_probs}
+  \begin{tabular}{@{}llc@{}}
+    \toprule
+    \rowcolor{softbg}
+    \textbf{Evento} & \textbf{Formulação Equivalente} & \textbf{Probabilidade} \\
+    \midrule
+    $P(X \ge 20)$ & $1 - F_X(19)$ & $1{,}7367 \times 10^{-6}$ \\
+    $P(30 < X < 43)$ & $\sum_{k=31}^{42} P_X(k)$ & $8{,}0554 \times 10^{-16}$ \\
+    $P(X = 31)$ & $P_X(31)$ & $7{,}3463 \times 10^{-16}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Os três eventos apresentam probabilidades extremamente pequenas, o que reflete a concentração da PMF vista na Figura~\ref{fig:q1_pmf}. O limiar $x = 20$ encontra-se a cerca de $5{,}68$ desvios padrão acima de $E[X] = 6{,}5$, ao passo que $x = 31$ situa-se a mais de $10$ desvios padrão acima da média. Além disso, verifica-se que $P(X = 31)$ concentra aproximadamente $91{,}2\%$ de toda a probabilidade do intervalo $31 \le X \le 42$, evidenciando o decaimento acentuado da cauda direita da Binomial para $p = 0{,}13$.
+
+% ------------------------------------------------------------------------------
+\subsection{Estimação de $p$ por Máxima Verossimilhança (MLE)}
+
+\subsubsection{(a) Função de Verossimilhança}
+
+Supondo agora $p \in (0, 1)$ desconhecido e denotando por $k$ o número observado de requisições que exigiram processamento adicional em uma amostra de $n = 50$ requisições independentes, constrói-se a função de verossimilhança a partir do modelo Binomial adotado, mantendo os dados ($n$ e $k$) fixos e variando o parâmetro $p$:
+\[
+  L(p \mid k) = P(X = k \mid p) = \binom{50}{k} p^k (1 - p)^{50 - k}, \qquad 0 < p < 1.
+\]
+\textit{(Observa-se que, para uma amostra individual de $n = 50$ variáveis i.i.d.\ de Bernoulli com soma $\sum_{i=1}^{50} x_i = k$, a verossimilhança é $p^k(1 - p)^{50 - k}$, diferindo da expressão anterior apenas pela constante $\binom{50}{k}$ independente de $p$, o que não altera o ponto de máximo.)}
+
+\subsubsection{(b) Log-Verossimilhança e Derivação do Estimador de Máxima Verossimilhança}
+
+Como a função logaritmo natural é estritamente crescente, maximizar $L(p \mid k)$ equivale a maximizar a log-verossimilhança $\ell(p \mid k) = \ln L(p \mid k)$:
+\[
+  \ell(p \mid k) = \ln\binom{n}{k} + k \ln(p) + (n - k) \ln(1 - p).
+\]
+Derivando em relação a $p$ e igualando a zero (o termo $\ln\binom{n}{k}$ é constante em relação a $p$ e possui derivada nula):
+\[
+  \frac{d\ell(p \mid k)}{dp} = \frac{k}{p} - \frac{n - k}{1 - p} = 0.
+\]
+Resolvendo a equação para $p$:
+\[
+  \frac{k}{p} = \frac{n - k}{1 - p}
+  \;\Longrightarrow\;
+  k(1 - p) = (n - k)p
+  \;\Longrightarrow\;
+  k - kp = np - kp
+  \;\Longrightarrow\;
+  \hat{p} = \frac{k}{n}.
+\]
+Para $0 < k < n$, a segunda derivada $\frac{d^2\ell}{dp^2} = -\frac{k}{p^2} - \frac{n - k}{(1 - p)^2}$ é estritamente negativa em $(0, 1)$, garantindo que $\hat{p} = k/n$ corresponde a um ponto de máximo. Para $n = 50$, o MLE de $p$ é a proporção amostral $\hat{p} = k/50$.
+
+\subsubsection{(c) Simulação em R e Cálculo de $\hat{p}$}
+
+Em \rcode{R/questao1.R}, definiu-se uma semente fixa (\rcode{set.seed(582416)}) para reprodutibilidade e gerou-se a amostra \rcode{amostra <- rbinom(n = 50, size = 1, prob = 0.13)}, composta por $50$ observações i.i.d.\ de $\text{Ber}(0{,}13)$.
+
+Foram observados $k = 7$ sucessos (variável \rcode{k}), fornecendo pela expressão analítica:
+\[
+  \hat{p} = \frac{7}{50} = 0{,}14.
+\]
+Como conferência numérica (conforme o procedimento apresentado em aula), minimizou-se a log-verossimilhança negativa \rcode{minuslogL} via \rcode{optimize(minuslogL, interval = c(0, 1), x = amostra)}, obtendo-se \rcode{opt\$minimum = 0.139996}, valor coincidente com $\hat{p} = 0{,}14$ dentro da tolerância numérica padrão da função. Os valores estão reunidos na Tabela~\ref{tab:q1_mle}.
+
+\begin{table}[H]
+  \centering
+  \caption{Resultados da estimação de $p$ por máxima verossimilhança para a amostra simulada de $n = 50$ observações de $\text{Ber}(0{,}13)$.}
+  \label{tab:q1_mle}
+  \begin{tabular}{@{}lc@{}}
+    \toprule
+    \rowcolor{softbg}
+    \textbf{Grandeza} & \textbf{Valor} \\
+    \midrule
+    Tamanho amostral ($n$) & $50$ \\
+    Sucessos observados ($k$) & $7$ \\
+    MLE analítico ($\hat{p} = k/n$) & $0{,}140000$ \\
+    MLE numérico (\rcode{optimize}) & $0{,}139996$ \\
+    Probabilidade teórica ($p$) & $0{,}130000$ \\
+    Diferença ($\hat{p} - p$) & $+0{,}010000$ \\
+    Erro padrão teórico ($\sqrt{p(1 - p)/n}$) & $0{,}047560$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{(d) Comparação com $p$ Teórico e Efeito do Tamanho Amostral}
+
+A estimativa obtida ($\hat{p} = 0{,}14$) aproximou-se bastante da probabilidade teórica ($p = 0{,}13$), apresentando desvio absoluto de $0{,}01$, valor bem inferior a um erro padrão teórico do estimador para $n = 50$, dado por $\text{SD}(\hat{p}) = \sqrt{p(1 - p)/n} \approx 0{,}0476$ (variável \rcode{se\_teorico}).
+
+Em uma amostra finita, a divergência entre $\hat{p}$ e $p$ é esperada em virtude da variabilidade amostral: o estimador $\hat{p} = \frac{1}{n}\sum_{i=1}^n X_i$ é uma variável aleatória cuja realização depende dos resultados específicos sorteados na amostra. No caso particular de $n = 50$, soma-se ainda a discretização da proporção amostral: como $k$ é inteiro, $\hat{p} = k/50$ assume apenas múltiplos de $0{,}02$ ($0{,}10;\; 0{,}12;\; 0{,}14;\; \dots$), de modo que o valor exato $0{,}13$ não é atingível nessa amostra finita, sendo $0{,}12$ e $0{,}14$ as estimativas mais próximas possíveis.
+
+Quanto à influência do tamanho amostral $n$, o estimador $\hat{p}$ é não viesado ($E[\hat{p}] = p$, logo o viés é nulo) e apresenta variância $\text{Var}(\hat{p}) = \frac{p(1 - p)}{n}$, resultando em erro quadrático médio $\text{MSE}(\hat{p}) = \text{Var}(\hat{p}) = \frac{p(1 - p)}{n}$ e erro padrão decrescente na ordem de $1/\sqrt{n}$. Assim, o aumento de $n$ reduz a variabilidade das estimativas e eleva sua precisão. Pela Lei dos Grandes Números e pela consistência assintótica do MLE, $P(|\hat{p} - p| > \varepsilon) \to 0$ quando $n \to \infty$, garantindo a convergência de $\hat{p}$ para o parâmetro verdadeiro $p$; complementarmente, pelo Teorema Central do Limite, para $n$ grande a distribuição de $\hat{p}$ aproxima-se de uma distribuição Normal centrada em $p$ e progressivamente mais concentrada em torno desse valor.
