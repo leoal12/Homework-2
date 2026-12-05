@@ -9,7 +9,7 @@ Repositório do Trabalho Computacional 2 da disciplina **Estatística para Engen
 | Gabriel Sampaio | 580201 | *(a preencher)* |
 | João Pedro Alencar | 582416 | *(a preencher)* |
 | Leonardo Alves | 580988 | Estrutura do repositório e Questão 1 (código em R, gráficos e relatório em LaTeX/PDF) |
-| Noah Antunes | 582280 | *(a preencher)* |
+| Noah Antunes | 582280 | Questão 2 (código em R, simulação, gráfico comparativo e relatório em LaTeX/PDF) |
 
 > **Parâmetro da equipe (Questão 1):** maior matrícula $M = 582416 \implies M \bmod 100 = 16 \implies p = 0.05 + \frac{16}{200} = 0.13$.
 
@@ -18,15 +18,18 @@ Repositório do Trabalho Computacional 2 da disciplina **Estatística para Engen
 ```text
 Homework-2/
 ├── R/
-│   └── questao1.R              # Código em R da Questão 1
+│   ├── questao1.R              # Código em R da Questão 1
+│   └── questao2.R              # Código em R da Questão 2
 ├── figures/
 │   ├── q1_pmf.png              # Gráfico da PMF de X ~ Bin(50, 0.13)
-│   └── q1_cdf.png              # Gráfico da CDF de X ~ Bin(50, 0.13)
+│   ├── q1_cdf.png              # Gráfico da CDF de X ~ Bin(50, 0.13)
+│   └── q2_comparacao.png       # Simulação Binomial exata vs. PMF de Poisson
 ├── report/
 │   ├── main.tex                # Arquivo principal do relatório em LaTeX
 │   ├── main.pdf                # Relatório compilado em PDF
 │   └── sections/
-│       └── questao1.tex        # Seção da Questão 1
+│       ├── questao1.tex        # Seção da Questão 1
+│       └── questao2.tex        # Seção da Questão 2
 ├── README.md
 └── .gitignore
 ```
