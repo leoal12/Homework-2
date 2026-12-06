@@ -1,0 +1,130 @@
+\section{Questão 4 — Análise de Correlação e Regressão Linear Simples}
+
+Esta seção investiga a relação linear entre o número de requisições com processamento adicional ($X$) e a temperatura da CPU ($T$) em condições normais de operação, integrando os modelos probabilísticos estabelecidos nas Questões~1 e~3. Os dados analisados consistem em uma amostra simulada de $n = 100$ observações emparelhadas $(X_i, T_i)$.
+
+Os cálculos numéricos, o ajuste do modelo e os gráficos foram implementados em \textbf{R} (R base, sem pacotes externos), utilizando \rcode{rbinom}, \rcode{runif}, \rcode{cor}, \rcode{cor.test}, \rcode{lm}, \rcode{summary}, \rcode{plot} e \rcode{abline}. O código-fonte completo encontra-se em \rcode{R/questao4.R}. A fundamentação teórica segue as notas de aula sobre covariância, correlação de Pearson e método dos mínimos quadrados ordinários (OLS).
+
+% ------------------------------------------------------------------------------
+\subsection{Geração da Amostra Emparelhada de $X$ e $T$}
+
+Conforme os resultados das Questões~1 e~3, o número de requisições com processamento adicional em um lote de $50$ requisições segue $X \sim \text{Bin}(50, 0{,}13)$, com valor esperado $m = E[X] = 6{,}5$ e desvio padrão $c = \text{DP}(X) = \sqrt{5{,}655} \approx 2{,}378024$, ao passo que a temperatura da CPU sob operação normal possui distribuição marginal $T \sim \mathcal{N}(62,\; 3{,}5^2)$, simulada por meio da função \rcode{box\_muller()} definida na Questão~3.
+
+Para gerar $n = 100$ pares $(X_i, T_i)$ que preservem exatamente os parâmetros marginais de $X$ e $T$ das Questões~1 e~3 enquanto incorporam uma associação linear positiva para fins de estudo, adotou-se uma correlação populacional alvo $\rho_{\text{alvo}} = 0{,}70$ e gerou-se $T_i$ segundo o modelo aditivo:
+\[
+  T_i = \mu_T + \beta_{1,\text{teo}}(X_i - m) + \sigma_{\text{ruído}}\, Z_i,
+\]
+em que $\mu_T = 62\,^\circ\text{C}$, $\sigma_T = 3{,}5\,^\circ\text{C}$, $Z_i \sim \mathcal{N}(0, 1)$ são variáveis normais padrão independentes geradas via \rcode{box\_muller(100)}, e os coeficientes teóricos são dados por:
+\begin{align*}
+  \beta_{1,\text{teo}} &= \rho_{\text{alvo}}\,\frac{\sigma_T}{c} = 0{,}70 \times \frac{3{,}5}{\sqrt{5{,}655}} \approx 1{,}030267\,^\circ\text{C/req}, \\
+  \beta_{0,\text{teo}} &= \mu_T - \beta_{1,\text{teo}}\,m = 62 - 1{,}030267 \times 6{,}5 \approx 55{,}30326\,^\circ\text{C}, \\
+  \sigma_{\text{ruído}} &= \sqrt{1 - \rho_{\text{alvo}}^2}\,\sigma_T = \sqrt{1 - 0{,}70^2} \times 3{,}5 \approx 2{,}4995\,^\circ\text{C}.
+\end{align*}
+Por construção, $E[T_i] = \mu_T = 62\,^\circ\text{C}$ e $\text{Var}(T_i) = \rho_{\text{alvo}}^2 \sigma_T^2 + (1 - \rho_{\text{alvo}}^2)\sigma_T^2 = \sigma_T^2 = 3{,}5^2$. Fixando a semente \rcode{set.seed(582416)}, a amostra gerada apresentou média amostral $\bar{x} = 6{,}56$ e desvio padrão $s_x = 2{,}5279$ para $X$ (variando de $1$ a $13$), e média amostral $\bar{t} = 62{,}1283\,^\circ\text{C}$ e desvio padrão $s_t = 3{,}6078\,^\circ\text{C}$ para $T$ (variando de $53{,}9871\,^\circ\text{C}$ a $69{,}5289\,^\circ\text{C}$).
+
+% ------------------------------------------------------------------------------
+\subsection{Gráfico de Dispersão e Correlação Linear de Pearson}
+
+O coeficiente de correlação linear de Pearson amostral mede a direção e a intensidade da associação linear entre $X$ e $T$:
+\[
+  r_{XT} = \frac{\sum_{i=1}^{n}(x_i - \bar{x})(t_i - \bar{t})}{\sqrt{\sum_{i=1}^{n}(x_i - \bar{x})^2 \sum_{i=1}^{n}(t_i - \bar{t})^2}} \in [-1, 1].
+\]
+*(Observa-se que, embora a covariância amostral das notas de aula utilize divisor $n$ e a função \rcode{cov()} do R utilize $n - 1$, o fator de escala cancela-se no quociente, produzindo exatamente o mesmo valor para $r_{XT}$.)*
+
+Tanto o cálculo direto pela definição quanto a função \rcode{cor(X, T\_cpu)} em R resultaram em:
+\[
+  r_{XT} = 0{,}727880.
+\]
+O teste de significância (\rcode{cor.test}) forneceu estatística $t = 10{,}5084$ ($p = 9{,}57 \times 10^{-18}$), indicando correlação linear positiva, moderada a forte e estatisticamente significativa para a amostra simulada. No gráfico de dispersão (Figura~\ref{fig:q4_dispersao_ols}), verifica-se visualmente uma tendência crescente clara: lotes com maior número de requisições que exigem processamento adicional estão associados, em média, a temperaturas mais elevadas da CPU, mantendo-se uma faixa vertical de dispersão em cada valor inteiro de $X$.
+
+% ------------------------------------------------------------------------------
+\subsection{Ajuste da Regressão Linear Simples (OLS)}
+
+Considerando $T$ como variável dependente (resposta) e $X$ como variável independente (explicativa), o modelo de regressão linear simples é escrito como:
+\[
+  T_i = \beta_0 + \beta_1 X_i + \varepsilon_i,
+\]
+em que $\beta_0$ é o intercepto, $\beta_1$ é a inclinação e $\varepsilon_i$ representa o termo de erro aleatório. Pelo método dos mínimos quadrados ordinários (OLS), minimiza-se a soma dos quadrados dos resíduos $\text{SSE} = \sum_{i=1}^n (t_i - \hat{t}_i)^2$, obtendo-se os estimadores fechados:
+\[
+  \hat{\beta}_1 = \frac{\sum_{i=1}^{n}(x_i - \bar{x})(t_i - \bar{t})}{\sum_{i=1}^{n}(x_i - \bar{x})^2}, \qquad \hat{\beta}_0 = \bar{t} - \hat{\beta}_1 \bar{x}.
+\]
+
+A execução em \rcode{R/questao4.R} pelas fórmulas fechadas e por \rcode{lm(T\_cpu \textasciitilde{} X)} produziu resultados idênticos, resumidos na Tabela~\ref{tab:q4_ols}.
+
+\begin{table}[H]
+  \centering
+  \caption{Estimativas dos parâmetros da regressão linear simples $\hat{T} = \hat{\beta}_0 + \hat{\beta}_1 X$ obtidas por OLS.}
+  \label{tab:q4_ols}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \rowcolor{softbg}
+    \textbf{Coeficiente} & \textbf{Estimativa} & \textbf{Erro Padrão} & \textbf{Estatística $t$} & \textbf{Valor-$p$} \\
+    \midrule
+    Intercepto ($\hat{\beta}_0$) & $55{,}313706$ & $0{,}694527$ & $79{,}6422$ & $6{,}92 \times 10^{-91}$ \\
+    Inclinação ($\hat{\beta}_1$) & $1{,}038813$ & $0{,}098856$ & $10{,}5084$ & $9{,}57 \times 10^{-18}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Assim, a reta ajustada é dada por:
+\[
+  \hat{T} = 55{,}3137 + 1{,}0388\,X.
+\]
+Os coeficientes estimados aproximaram-se bastante dos parâmetros teóricos do gerador ($\beta_{0,\text{teo}} \approx 55{,}3033$ e $\beta_{1,\text{teo}} \approx 1{,}0303$). A inclinação $\hat{\beta}_1 \approx 1{,}04\,^\circ\text{C/req}$ indica que, em média, cada requisição adicional que exige processamento extra está associada a um aumento estimado de cerca de $1{,}04\,^\circ\text{C}$ na temperatura da CPU. A Figura~\ref{fig:q4_dispersao_ols} exibe os $100$ pontos emparelhados juntamente com a reta OLS ajustada.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{q4_dispersao_ols.png}
+  \caption{Gráfico de dispersão da temperatura da CPU ($T$) em função do número de requisições com processamento adicional ($X$) para $n = 100$ pares simulados, com a reta ajustada por OLS.}
+  \label{fig:q4_dispersao_ols}
+\end{figure}
+
+% ------------------------------------------------------------------------------
+\subsection{Qualidade do Ajustamento ($R^2$), Resíduos e Limitações do Modelo}
+
+A qualidade do ajustamento foi avaliada pelo coeficiente de determinação ($R^2$) e pela análise dos resíduos $e_i = t_i - \hat{t}_i$. Pela decomposição da variância:
+\[
+  \text{SST} = \sum_{i=1}^{n}(t_i - \bar{t})^2 = 1288{,}582, \qquad
+  \text{SSE} = \sum_{i=1}^{n} e_i^2 = 605{,}880,
+\]
+resultando em:
+\[
+  R^2 = 1 - \frac{\text{SSE}}{\text{SST}} = 1 - \frac{605{,}880}{1288{,}582} = 0{,}529809 \quad (\text{coincidente com } r_{XT}^2 \approx 0{,}529809),
+\]
+e $R^2$ ajustado igual a $0{,}525011$, com erro padrão residual de $2{,}4865\,^\circ\text{C}$. Portanto, aproximadamente $52{,}98\%$ da variabilidade observada na temperatura da CPU é explicada pela relação linear com $X$, enquanto os $47{,}02\%$ restantes decorrem de fatores aleatórios não capturados pela regressão.
+
+A Tabela~\ref{tab:q4_residuos} e a Figura~\ref{fig:q4_residuos} sintetizam o comportamento dos resíduos.
+
+\begin{table}[H]
+  \centering
+  \caption{Medidas resumo dos resíduos ($e_i = T_i - \hat{T}_i$) e métricas globais de ajuste ($n = 100$).}
+  \label{tab:q4_residuos}
+  \begin{tabular}{@{}lc@{}}
+    \toprule
+    \rowcolor{softbg}
+    \textbf{Métrica} & \textbf{Valor} \\
+    \midrule
+    Média dos resíduos ($\bar{e}$) & $3{,}77 \times 10^{-15} \approx 0$ \\
+    Desvio padrão dos resíduos ($s_e$) & $2{,}4739\,^\circ\text{C}$ \\
+    Mínimo / Máximo dos resíduos & $-6{,}5207\,^\circ\text{C}$ / $+5{,}5085\,^\circ\text{C}$ \\
+    Quartis ($Q_1$ / Mediana / $Q_3$) & $-1{,}8029\,^\circ\text{C}$ / $-0{,}1329\,^\circ\text{C}$ / $+1{,}9261\,^\circ\text{C}$ \\
+    Coeficiente de determinação ($R^2$) & $0{,}529809$ ($52{,}98\%$) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{q4_residuos.png}
+  \caption{Gráfico dos resíduos ($e_i = T_i - \hat{T}_i$) em função dos valores ajustados ($\hat{T}_i$), com linha de referência em $e = 0$.}
+  \label{fig:q4_residuos}
+\end{figure}
+
+Observa-se na Figura~\ref{fig:q4_residuos} que os resíduos distribuem-se de forma aproximadamente simétrica ao redor de zero (média numericamente nula e mediana $-0{,}13\,^\circ\text{C}$), sem curvatura sistemática ou efeito funil acentuado ao longo de $\hat{T}_i$, o que indica aderência às hipóteses de linearidade e homoscedasticidade na amostra simulada.
+
+\textbf{Limitações do modelo linear neste contexto:}
+\begin{enumerate}
+  \item \textbf{Correlação não implica causalidade:} a relação linear encontrada reflete exclusivamente a hipótese de modelagem adotada para o exercício e não estabelece relação causal física entre $X$ e $T$.
+  \item \textbf{Variável explicativa discreta e suporte restrito:} como $X$ assume apenas valores inteiros (concentrados entre $1$ e $13$ na amostra), os pontos alinham-se em faixas verticais; além disso, prever a temperatura para valores muito fora desse intervalo (extrapolação, como $X = 40$ ou $X = 50$) não é confiável.
+  \item \textbf{Variabilidade não explicada ($47{,}02\%$):} um único preditor linear deixa quase metade da variação da temperatura nos resíduos; em servidores reais, fatores como temperatura ambiente, velocidade das ventoinhas, processos concorrentes e saturação térmica (efeitos não lineares) influenciam $T$.
+  \item \textbf{Sensibilidade a limites físicos:} o modelo linear $\hat{T} = \hat{\beta}_0 + \hat{\beta}_1 X$ cresce indefinidamente com $X$, ignorando mecanismos reais de estrangulamento térmico (\textit{thermal throttling}) que limitam a temperatura máxima da CPU.
+\end{enumerate}
