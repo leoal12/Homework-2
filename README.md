@@ -7,7 +7,7 @@ Repositório do Trabalho Computacional 2 da disciplina **Estatística para Engen
 | Nome | Matrícula | Contribuições |
 | :--- | :---: | :--- |
 | Gabriel Sampaio | 580201 | *(a preencher)* |
-| João Pedro Alencar | 582416 | *(a preencher)* |
+| João Pedro Alencar | 582416 | Questão 4 (código em R, análise de correlação/OLS, gráficos e relatório em LaTeX) |
 | Leonardo Alves | 580988 | Estrutura do repositório e Questão 1 (código em R, gráficos e relatório em LaTeX/PDF) |
 | Noah Antunes | 582280 | Questão 2 (código em R, simulação, gráfico comparativo e relatório em LaTeX/PDF) |
 
@@ -19,17 +19,23 @@ Repositório do Trabalho Computacional 2 da disciplina **Estatística para Engen
 Homework-2/
 ├── R/
 │   ├── questao1.R              # Código em R da Questão 1
-│   └── questao2.R              # Código em R da Questão 2
+│   ├── questao2.R              # Código em R da Questão 2
+│   ├── 
+│   └── questao4.r              # Código em R da Questão 4
 ├── figures/
 │   ├── q1_pmf.png              # Gráfico da PMF de X ~ Bin(50, 0.13)
 │   ├── q1_cdf.png              # Gráfico da CDF de X ~ Bin(50, 0.13)
-│   └── q2_comparacao.png       # Simulação Binomial exata vs. PMF de Poisson
+│   ├── q2_comparacao.png       # Simulação Binomial exata vs. PMF de Poisson
+│   ├── q4_dispersao_ols.png     # Dispersão (T vs X) e reta ajustada por OLS
+|   └── q4_residuos.png          # Resíduos vs. valores ajustados (OLS)
 ├── report/
 │   ├── main.tex                # Arquivo principal do relatório em LaTeX
 │   ├── main.pdf                # Relatório compilado em PDF
 │   └── sections/
 │       ├── questao1.tex        # Seção da Questão 1
-│       └── questao2.tex        # Seção da Questão 2
+│       ├── questao2.tex        # Seção da Questão 2
+│       ├── 
+│       └── questao4.tex        # Seção da Questão 4
 ├── README.md
 └── .gitignore
 ```
