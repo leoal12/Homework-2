@@ -80,7 +80,7 @@ fig_dir <- if (dir.exists("figures")) "figures" else "../figures"
 if (!dir.exists(fig_dir)) dir.create(fig_dir, recursive = TRUE)
 fig_path <- file.path(fig_dir, "q2_comparacao.png")
 
-png(filename = fig_path, width = 900, height = 550, res = 120)
+png(filename = fig_path, width = 1600, height = 1000, res = 200)
 
 ymax <- max(c(freq_rel, pmf_pois)) * 1.15
 par(mar = c(5, 5, 4, 2))
@@ -93,12 +93,14 @@ bp <- barplot(
   border = "gray40",
   xlab = "k (número diário de alertas críticos)",
   ylab = "Probabilidade / Frequência relativa",
-  main = "Simulação Binomial Exata (10.000 dias) vs. PMF de Poisson"
+  main = "Simulação Binomial Exata (10.000 dias) vs. PMF de Poisson",
+  cex.lab = 1.15,
+  cex.axis = 1.05
 )
 
-# Sobrepondo a PMF teórica da Poisson
-lines(bp, pmf_pois, col = "red", lwd = 2, lty = 2)
-points(bp, pmf_pois, col = "red", pch = 19, cex = 1.2)
+# Sobrepondo a PMF teorica da Poisson (hastes verticais + pontos, sem linha continua)
+segments(bp, 0, bp, pmf_pois, col = "red", lwd = 2)
+points(bp, pmf_pois, col = "red", pch = 19, cex = 1.1)
 abline(h = 0)
 
 legend(
@@ -111,7 +113,6 @@ legend(
   border = c("gray40", NA),
   col = c(NA, "red"),
   pch = c(NA, 19),
-  lty = c(NA, 2),
   lwd = c(NA, 2),
   bty = "n"
 )
