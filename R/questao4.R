@@ -1,7 +1,4 @@
 # TI0111 - Homework 2 - Questao 4
-# Equipe: Gabriel Sampaio (580201), Joao Pedro Alencar (582416),
-#         Leonardo Alves (580988), Noah Antunes (582280)
-# Requer apenas R base.
 
 fig_dir <- if (dir.exists("figures")) "figures" else "../figures"
 if (!dir.exists(fig_dir)) dir.create(fig_dir, recursive = TRUE)
