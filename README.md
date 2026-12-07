@@ -6,7 +6,7 @@ Repositório do Trabalho Computacional 2 da disciplina **Estatística para Engen
 
 | Nome | Matrícula | Contribuições |
 | :--- | :---: | :--- |
-| Gabriel Sampaio | 580201 | *(a preencher)* |
+| Gabriel Sampaio | 580201 | Questão 3 (código em R, gerador de Box-Muller, simulação, histogramas e relatório em LaTeX/PDF) |
 | João Pedro Alencar | 582416 | Questão 4 (código em R, análise de correlação/OLS, gráficos e relatório em LaTeX) |
 | Leonardo Alves | 580988 | Estrutura do repositório e Questão 1 (código em R, gráficos e relatório em LaTeX/PDF) |
 | Noah Antunes | 582280 | Questão 2 (código em R, simulação, gráfico comparativo e relatório em LaTeX/PDF) |
@@ -20,7 +20,7 @@ Homework-2/
 ├── R/
 │   ├── questao1.R              # Código em R da Questão 1
 │   ├── questao2.R              # Código em R da Questão 2
-│   ├── 
+│   ├── questão3.R              # Código em R da Questão 3 
 │   └── questao4.r              # Código em R da Questão 4
 ├── figures/
 │   ├── q1_pmf.png              # Gráfico da PMF de X ~ Bin(50, 0.13)
@@ -34,7 +34,7 @@ Homework-2/
 │   └── sections/
 │       ├── questao1.tex        # Seção da Questão 1
 │       ├── questao2.tex        # Seção da Questão 2
-│       ├── 
+│       ├── questao3.tex        # Seção da Questão 3
 │       └── questao4.tex        # Seção da Questão 4
 ├── README.md
 └── .gitignore
