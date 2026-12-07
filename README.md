@@ -20,8 +20,8 @@ Homework-2/
 ├── R/
 │   ├── questao1.R               # Código em R da Questão 1
 │   ├── questao2.R               # Código em R da Questão 2
-│   ├── questão3.R               # Código em R da Questão 3 
-│   └── questao4.r               # Código em R da Questão 4
+│   ├── questao3.R               # Código em R da Questão 3
+│   └── questao4.R               # Código em R da Questão 4
 ├── figures/
 │   ├── q1_pmf.png               # Gráfico da PMF de X ~ Bin(50, 0.13)
 │   ├── q1_cdf.png               # Gráfico da CDF de X ~ Bin(50, 0.13)
@@ -29,7 +29,7 @@ Homework-2/
 │   ├── q3_hist_boxmuller.png    # Histograma das temperaturas via Box-Muller
 │   ├── q3_hist_rnorm.png        # Histograma das temperaturas via rnorm
 │   ├── q4_dispersao_ols.png     # Dispersão (T vs X) e reta ajustada por OLS
-|   └── q4_residuos.png          # Resíduos vs. valores ajustados (OLS)
+│   └── q4_residuos.png          # Resíduos vs. valores ajustados (OLS)
 ├── report/
 │   ├── main.tex                 # Arquivo principal do relatório em LaTeX
 │   ├── main.pdf                 # Relatório compilado em PDF
@@ -45,16 +45,19 @@ Homework-2/
 ## Dependências e Execução
 
 * **R** (testado em R 4.6.1).
-* **Pacotes externos (análise):** nenhum obrigatório para a Questão 1 (utiliza apenas R base).
+* **Pacotes externos (análise):** nenhum (todos os scripts das Questões 1 a 4 utilizam apenas R base).
 * **Compilação do relatório (opcional):** `pdfLaTeX` (por exemplo, via Overleaf ou `tinytex` no R).
 
-Para executar o script da Questão 1 a partir da raiz do repositório:
+Para executar os scripts de cada questão a partir da raiz do repositório:
 
 ```bash
 Rscript R/questao1.R
+Rscript R/questao2.R
+Rscript R/questao3.R
+Rscript R/questao4.R
 ```
 
-O script exibe os cálculos no console e salva os gráficos em `figures/`.
+Cada script exibe os cálculos numéricos no console e salva os respectivos gráficos em `figures/`. Todos utilizam a semente fixa `set.seed(582416)` para garantir a reprodutibilidade das simulações.
 
 Para recompilar o PDF do relatório a partir de `report/`:
 
