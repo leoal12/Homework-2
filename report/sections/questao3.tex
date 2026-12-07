@@ -1,0 +1,127 @@
+\section{Questão 3 — Temperatura da CPU e Simulação pela Transformação de Box-Muller}
+
+Esta seção estuda a temperatura da CPU do servidor, $T$, que em condições normais de operação é modelada por uma distribuição Normal com média $\mu = 62\,^\circ\text{C}$ e desvio padrão $\sigma = 3{,}5\,^\circ\text{C}$, isto é, $T \sim N(62,\; 3{,}5^2)$. O objetivo é implementar um gerador de valores normais padrão baseado na transformação de Box-Muller, comparar as temperaturas simuladas por esse gerador com as obtidas pelo gerador nativo do R e avaliar ambas em relação ao modelo teórico, incluindo uma temperatura crítica definida a partir dos resultados da Questão~1.
+
+Os dados analisados são inteiramente simulados. Os cálculos, a simulação e os gráficos foram desenvolvidos em \textbf{R} (versão 4.6.1), usando exclusivamente recursos do \textbf{R base} (\rcode{runif}, \rcode{rnorm}, \rcode{pnorm}, \rcode{qnorm}, \rcode{dnorm}, \rcode{pbinom} e \rcode{hist}), sem pacotes externos. A implementação completa encontra-se em \rcode{R/questao3.R}.
+
+A partir do valor esperado obtido na Questão~1, $m = E[X] = 6{,}5$, o número de temperaturas a simular é definido pela Equação~(2) do enunciado:
+\[
+  n_T = \text{round}(100\,m) = \text{round}(100 \times 6{,}5) = 650.
+\]
+No script, esse valor está armazenado na variável \rcode{nT}, e os parâmetros do modelo nas variáveis \rcode{mu} e \rcode{sigma}.
+
+% ------------------------------------------------------------------------------
+\subsection{Gerador de Valores Normais Padrão pela Transformação de Box-Muller}
+
+A transformação de Box-Muller converte pares de variáveis aleatórias uniformes independentes $U_1, U_2 \sim \text{Unif}(0, 1)$ em pares de variáveis aleatórias normais padrão independentes $Z_1, Z_2 \sim N(0, 1)$, conforme definido no enunciado.
+
+A função \rcode{box\_muller(n\_val)} implementa o procedimento solicitado em três etapas:
+\begin{enumerate}
+  \item[(a)] \textbf{Uniformes independentes:} são geradas $\lceil n_T / 2 \rceil$ realizações de cada uma das variáveis $U_1, U_2 \sim \text{Unif}(0, 1)$, por meio de \rcode{U1 <- runif(n\_pares)} e \rcode{U2 <- runif(n\_pares)}. Como \rcode{runif} não retorna os valores extremos $0$ e $1$, o termo $\ln(U_1)$ é sempre finito.
+
+  \item[(b)] \textbf{Transformação:} cada par $(U_1, U_2)$ é convertido em
+  \[
+    Z_1 = \sqrt{-2\ln(U_1)}\,\cos(2\pi U_2), \qquad Z_2 = \sqrt{-2\ln(U_1)}\,\sin(2\pi U_2).
+  \]
+  Os vetores \rcode{Z1} e \rcode{Z2} são concatenados em um único vetor e truncados para o comprimento solicitado (\rcode{Z[1:n\_val]}). Como $n_T = 650$ é par, foram gerados exatamente $325$ pares e nenhum valor precisou ser descartado; a truncagem garante o funcionamento da função também para tamanhos ímpares.
+
+  \item[(c)] \textbf{Conversão para temperatura:} pela propriedade de transformação linear da distribuição Normal, se $Z \sim N(0, 1)$, então $T = \mu + \sigma Z \sim N(\mu, \sigma^2)$. Assim, as temperaturas são obtidas por
+  \[
+    T = 62 + 3{,}5\,Z,
+  \]
+  implementado como \rcode{temp\_bm <- mu + sigma * Z\_bm}.
+\end{enumerate}
+
+% ------------------------------------------------------------------------------
+\subsection{Geração dos Conjuntos de Dados Simulados}
+
+Em \rcode{R/questao3.R}, fixou-se a semente \rcode{set.seed(582416)} uma única vez, antes de qualquer geração. Em seguida, os dois conjuntos foram gerados em sequência: primeiro as $n_T = 650$ temperaturas pela função de Box-Muller (\rcode{temp\_bm}) e, depois, outras $650$ temperaturas pelo gerador nativo, \rcode{temp\_rn <- rnorm(nT, mean = 62, sd = 3.5)}. Como a semente é definida apenas uma vez, os dois conjuntos utilizam trechos consecutivos e distintos da mesma sequência pseudoaleatória, sendo, portanto, amostras independentes entre si e reprodutíveis.
+
+% ------------------------------------------------------------------------------
+\subsection{Temperatura Crítica e Estatísticas dos Dados Simulados}
+
+\subsubsection{Determinação de $r$ e da Temperatura Crítica $T_{\text{crit}}$}
+
+A probabilidade $r = P(X \ge E[X])$ é calculada a partir de $X \sim \text{Bin}(50, 0{,}13)$, definido na Questão~1. Como $E[X] = 6{,}5$ e $X$ assume apenas valores inteiros, o evento $\{X \ge 6{,}5\}$ equivale a $\{X \ge 7\}$:
+\[
+  r = P(X \ge 7) = 1 - F_X(6) = 1 - \sum_{k=0}^{6}\binom{50}{k}(0{,}13)^k(0{,}87)^{50 - k} = 1 - 0{,}521092 = 0{,}478908.
+\]
+Em R, tanto \rcode{pbinom(6, size = 50, prob = 0.13, lower.tail = FALSE)} (variável \rcode{r}) quanto \rcode{sum(dbinom(7:50, size = 50, prob = 0.13))} (\rcode{r\_pmf}) fornecem $r = 0{,}478908$.
+
+A temperatura crítica deve satisfazer $P(T > T_{\text{crit}}) = r$. Padronizando $T$ e denotando por $\Phi$ a CDF da Normal padrão:
+\[
+  P(T > T_{\text{crit}}) = 1 - \Phi\!\left(\frac{T_{\text{crit}} - 62}{3{,}5}\right) = r
+  \;\Longrightarrow\;
+  \Phi\!\left(\frac{T_{\text{crit}} - 62}{3{,}5}\right) = 1 - r = 0{,}521092.
+\]
+Invertendo a CDF, obtém-se $z_{\text{crit}} = \Phi^{-1}(0{,}521092) \approx 0{,}052895$ e, portanto,
+\[
+  T_{\text{crit}} = \mu + \sigma\,z_{\text{crit}} = 62 + 3{,}5 \times 0{,}052895 \approx 62{,}1851\,^\circ\text{C},
+\]
+valor obtido em R pela função quantil da Normal, \rcode{qnorm} com o argumento \rcode{lower.tail = FALSE} (variável \rcode{T\_crit}). Como $r$ é ligeiramente inferior a $0{,}5$, a temperatura crítica situa-se pouco acima da média ($z_{\text{crit}} > 0$).
+
+\subsubsection{Probabilidades Teóricas}
+
+Para comparação com os dados simulados, as probabilidades teóricas solicitadas foram obtidas pela padronização $Z = (T - 62)/3{,}5$:
+\begin{align*}
+  P(T > 68) &= P\!\left(Z > \frac{68 - 62}{3{,}5}\right) = 1 - \Phi(1{,}7143) = 1 - 0{,}956762 = 0{,}043238, \\
+  P(60 < T < 65) &= \Phi\!\left(\frac{65 - 62}{3{,}5}\right) - \Phi\!\left(\frac{60 - 62}{3{,}5}\right) = \Phi(0{,}8571) - \Phi(-0{,}5714) \\
+                 &= 0{,}804317 - 0{,}283855 = 0{,}520462, \\
+  P(T > T_{\text{crit}}) &= r = 0{,}478908.
+\end{align*}
+Em R, esses valores correspondem a \rcode{p68\_teo} e \rcode{p60\_65\_teo}, calculados com \rcode{pnorm}.
+
+\subsubsection{Estatísticas Amostrais e Probabilidades Empíricas}
+
+Para cada conjunto simulado, a média amostral foi obtida por $\bar{t} = \frac{1}{n_T}\sum_{i=1}^{n_T} t_i$ (\rcode{mean}), o desvio padrão amostral por $s = \sqrt{\frac{1}{n_T - 1}\sum_{i=1}^{n_T}(t_i - \bar{t})^2}$ (\rcode{sd}, que utiliza o divisor $n_T - 1$), e cada probabilidade empírica como a proporção de temperaturas simuladas que satisfazem o evento correspondente (por exemplo, \rcode{mean(x > 68)}). A Tabela~\ref{tab:q3_resumo} reúne os resultados dos itens~(a) a~(e).
+
+\begin{table}[H]
+  \centering
+  \caption{Estatísticas amostrais e probabilidades empíricas das $n_T = 650$ temperaturas simuladas por cada gerador, comparadas aos valores teóricos de $T \sim N(62,\; 3{,}5^2)$.}
+  \label{tab:q3_resumo}
+  \begin{tabular}{@{}llccc@{}}
+    \toprule
+    \rowcolor{softbg}
+    \textbf{Item} & \textbf{Medida} & \textbf{Box-Muller} & \textbf{\rcode{rnorm}} & \textbf{Teórico} \\
+    \midrule
+    (a) & Média ($^\circ\text{C}$) & $61{,}9563$ & $62{,}0194$ & $62{,}0000$ \\
+    (b) & Desvio padrão ($^\circ\text{C}$) & $3{,}6090$ & $3{,}5296$ & $3{,}5000$ \\
+    (c) & Mínimo ($^\circ\text{C}$) & $51{,}8815$ & $50{,}5631$ & -- \\
+        & Máximo ($^\circ\text{C}$) & $74{,}8167$ & $72{,}9859$ & -- \\
+    (d) & $P(T > 68)$ & $0{,}040000$ & $0{,}038462$ & $0{,}043238$ \\
+        & $P(60 < T < 65)$ & $0{,}520000$ & $0{,}507692$ & $0{,}520462$ \\
+    (e) & $P(T > T_{\text{crit}})$ & $0{,}466154$ & $0{,}496923$ & $0{,}478908$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{(a) e (b) Média e desvio padrão.} As médias amostrais dos dois conjuntos diferem de $\mu = 62\,^\circ\text{C}$ em menos de $0{,}05\,^\circ\text{C}$. Para avaliar a magnitude dessas diferenças, utiliza-se o erro padrão da média amostral, $\sigma/\sqrt{n_T} = 3{,}5/\sqrt{650} \approx 0{,}137\,^\circ\text{C}$: os desvios observados ($-0{,}044$ para Box-Muller e $+0{,}019$ para \rcode{rnorm}) correspondem a menos de um terço desse valor. Os desvios padrão amostrais também se aproximam de $\sigma = 3{,}5\,^\circ\text{C}$; o conjunto de Box-Muller apresentou o maior afastamento ($3{,}609$, cerca de $3\%$ acima de $\sigma$), influenciado principalmente por poucos valores extremos, como o máximo de $74{,}82\,^\circ\text{C}$.
+
+\textbf{(c) Mínimo e máximo.} As temperaturas simuladas variaram entre $51{,}88$ e $74{,}82\,^\circ\text{C}$ (Box-Muller) e entre $50{,}56$ e $72{,}99\,^\circ\text{C}$ (\rcode{rnorm}). Em termos padronizados, os extremos correspondem a $z$ entre $-2{,}89$ e $3{,}66$ no primeiro conjunto e entre $-3{,}27$ e $3{,}14$ no segundo. Para uma amostra de $650$ observações normais, extremos em torno de $\pm 3$ desvios padrão são esperados (pela regra $68$--$95$--$99{,}7\%$), de modo que esses valores são compatíveis com o modelo e não indicam falha de nenhum dos geradores.
+
+\textbf{(d) e (e) Probabilidades.} As probabilidades empíricas aproximaram-se das teóricas em todos os eventos. A diferença entre uma proporção empírica e a probabilidade teórica correspondente ($p_0$) pode ser comparada com o erro padrão de uma proporção, $\sqrt{p_0(1 - p_0)/n_T}$, que vale aproximadamente $0{,}008$ para $P(T > 68)$ e $0{,}020$ para os eventos com probabilidade próxima de $0{,}5$. Em termos de contagens, $26$ e $25$ temperaturas excederam $68\,^\circ\text{C}$, $338$ e $330$ ficaram entre $60$ e $65\,^\circ\text{C}$, e $303$ e $323$ excederam $T_{\text{crit}}$ nos conjuntos de Box-Muller e \rcode{rnorm}, respectivamente. Todas as diferenças observadas são inferiores a um erro padrão: por exemplo, para $T > T_{\text{crit}}$, a proporção empírica ficou $1{,}3$ ponto percentual abaixo de $r$ no conjunto de Box-Muller e $1{,}8$ ponto percentual acima no conjunto de \rcode{rnorm}. Portanto, as discrepâncias são atribuíveis à variabilidade amostral, e nenhum dos dois geradores apresentou desvio sistemático em relação ao modelo.
+
+No contexto do servidor, o critério adotado implica que quase metade das leituras de temperatura em operação normal ($r \approx 47{,}9\%$) excede $T_{\text{crit}} \approx 62{,}19\,^\circ\text{C}$. Assim, a meta de confiabilidade estipulada funciona como um limiar muito próximo da temperatura média, e não como um indicador de eventos raros; temperaturas efetivamente elevadas, como $T > 68\,^\circ\text{C}$, ocorrem em apenas cerca de $4\%$ do tempo.
+
+% ------------------------------------------------------------------------------
+\subsection{Histogramas e Função Densidade de Probabilidade Teórica}
+
+As Figuras~\ref{fig:q3_bm} e~\ref{fig:q3_rn} apresentam os histogramas das temperaturas simuladas por cada gerador, construídos com \rcode{hist(..., freq = FALSE)} para que a área total das barras seja igual a $1$ e, assim, comparável à PDF teórica $f_T(t)$ de $N(62,\; 3{,}5^2)$, sobreposta com \rcode{dnorm}. Ambos os histogramas utilizam as mesmas classes de largura $1\,^\circ\text{C}$ entre $48$ e $76\,^\circ\text{C}$ e a mesma escala vertical, o que permite a comparação direta. A linha tracejada indica $T_{\text{crit}}$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.74\textwidth]{q3_hist_boxmuller.png}
+  \caption{Histograma (densidade) das $n_T = 650$ temperaturas da CPU simuladas pela transformação de Box-Muller, com a PDF teórica de $N(62,\; 3{,}5^2)$ sobreposta e a temperatura crítica $T_{\text{crit}} \approx 62{,}19\,^\circ\text{C}$ indicada.}
+  \label{fig:q3_bm}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.74\textwidth]{q3_hist_rnorm.png}
+  \caption{Histograma (densidade) das $n_T = 650$ temperaturas da CPU simuladas pelo gerador nativo \rcode{rnorm}, com a PDF teórica de $N(62,\; 3{,}5^2)$ sobreposta e a temperatura crítica $T_{\text{crit}} \approx 62{,}19\,^\circ\text{C}$ indicada.}
+  \label{fig:q3_rn}
+\end{figure}
+
+Observa-se que os dois histogramas reproduzem a forma da distribuição Normal: são unimodais, aproximadamente simétricos em torno de $62\,^\circ\text{C}$ e com caudas que decaem de forma semelhante à curva teórica, concentrando a maior parte das observações entre $55$ e $69\,^\circ\text{C}$ (isto é, em torno de $\mu \pm 2\sigma$). As pequenas diferenças locais entre a altura das barras e a curva teórica — como as barras de $61$ e $63\,^\circ\text{C}$ acima da curva no conjunto de Box-Muller e a barra de $61\,^\circ\text{C}$ abaixo no conjunto de \rcode{rnorm} — são esperadas devido à variabilidade amostral inerente a uma amostra finita de $n_T = 650$ observações.
+
+No histograma de Box-Muller, a cauda direita contém algumas observações isoladas acima de $72\,^\circ\text{C}$, o que explica o desvio padrão amostral ligeiramente maior registrado na Tabela~\ref{tab:q3_resumo}. Não se observam, contudo, assimetrias, lacunas ou concentrações anormais que indiquem erro na implementação. Os resultados indicam, portanto, que a função baseada na transformação de Box-Muller produz temperaturas com o mesmo comportamento estatístico do gerador nativo do R e do modelo teórico, e que as diferenças entre os dois conjuntos decorrem apenas de se tratar de amostras aleatórias distintas e finitas.

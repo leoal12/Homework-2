@@ -1,6 +1,6 @@
 \section{Questão 2 — Alertas Críticos e Aproximação de Poisson}
 
-Esta seção analisa o número diário de alertas críticos gerados pelo serviço web, modelado inicialmente pela distribuição Binomial exata e aproximado pela distribuição de Poisson. Os cálculos numéricos, a simulação estocástica e a representação gráfica foram desenvolvidos em \textbf{R} (versão 4.6.1), usando exclusivamente recursos do \textbf{R base} (\rcode{rbinom}, \rcode{dpois}, \rcode{barplot}, \rcode{lines} e \rcode{points}), sem pacotes externos. A implementação completa encontra-se em \rcode{R/questao2.R}.
+Esta seção analisa o número diário de alertas críticos gerados pelo serviço web, modelado inicialmente pela distribuição Binomial exata e aproximado pela distribuição de Poisson. Os cálculos numéricos, a simulação estocástica e a representação gráfica foram desenvolvidos em \textbf{R} (versão 4.6.1), usando exclusivamente recursos do \textbf{R base} (\rcode{rbinom}, \rcode{dpois}, \rcode{barplot}, \rcode{segments} e \rcode{points}), sem pacotes externos. A implementação completa encontra-se em \rcode{R/questao2.R}.
 
 A partir dos resultados obtidos na Questão 1 para $X \sim \text{Bin}(50, 0{,}13)$, utilizam-se:
 \[
@@ -51,8 +51,7 @@ Para a aproximação de Poisson $Y \approx \text{Poisson}(\lambda)$, tanto o val
 \[
   E[Y] = \lambda \approx 2{,}37802439 \qquad \text{e} \qquad \text{Var}(Y) = \lambda \approx 2{,}37802439.
 \]
-
-A Tabela~\ref{tab:q2_media_var} compara os valores obtidos pelos dois modelos.
+No script \rcode{R/questao2.R}, esses resultados correspondem às variáveis \rcode{E\_bin}, \rcode{Var\_bin}, \rcode{E\_pois} e \rcode{Var\_pois}. A Tabela~\ref{tab:q2_media_var} compara os valores obtidos pelos dois modelos.
 
 \begin{table}[H]
   \centering
@@ -74,9 +73,9 @@ Os valores esperados são matematicamente idênticos por construção ($\lambda 
 % ------------------------------------------------------------------------------
 \subsection{Simulação em R e Avaliação da Qualidade da Aproximação}
 
-No script \rcode{R/questao2.R}, fixou-se a semente \rcode{set.seed(582416)} e simularam-se $10.000$ dias de operação diretamente a partir da distribuição Binomial exata por meio de \rcode{rbinom(n = 10000, size = N, prob = p\_alerta)}.
+No script \rcode{R/questao2.R}, fixou-se a semente \rcode{set.seed(582416)} e simularam-se $10.000$ dias de operação diretamente a partir da distribuição Binomial exata por meio de \rcode{sim\_alertas <- rbinom(n = 10000, size = N, prob = p\_alerta)}.
 
-A amostra simulada apresentou média amostral igual a $2{,}373300$ e variância amostral igual a $2{,}382385$, valores muito próximos do valor teórico $\lambda \approx 2{,}378024$. A Tabela~\ref{tab:q2_sim} reúne as frequências relativas observadas para cada contagem diária $k \in \{0, 1, \dots, 10\}$ e as respectivas probabilidades teóricas da PMF de Poisson, enquanto a Figura~\ref{fig:q2_comparacao} apresenta a comparação gráfica.
+A amostra simulada apresentou média amostral igual a $2{,}373300$ (\rcode{media\_sim}) e variância amostral igual a $2{,}382385$ (\rcode{var\_sim}), valores muito próximos do valor teórico $\lambda \approx 2{,}378024$. A Tabela~\ref{tab:q2_sim} reúne as frequências relativas observadas (\rcode{freq\_rel}) para cada contagem diária $k \in \{0, 1, \dots, 10\}$ e as respectivas probabilidades teóricas da PMF de Poisson (\rcode{pmf\_pois}), enquanto a Figura~\ref{fig:q2_comparacao} apresenta a comparação gráfica.
 
 \begin{table}[H]
   \centering
@@ -104,8 +103,8 @@ A amostra simulada apresentou média amostral igual a $2{,}373300$ e variância 
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.78\textwidth]{q2_comparacao.png}
-  \caption{Comparação entre as frequências relativas observadas em $10.000$ dias simulados a partir da distribuição Binomial exata e a PMF teórica de $\text{Poisson}(\lambda \approx 2{,}378024)$.}
+  \includegraphics[width=0.74\textwidth]{q2_comparacao.png}
+  \caption{Comparação entre as frequências relativas observadas em $10.000$ dias simulados a partir da distribuição Binomial exata (barras) e a PMF discreta teórica de $\text{Poisson}(\lambda \approx 2{,}378024)$ (hastes verticais e pontos).}
   \label{fig:q2_comparacao}
 \end{figure}
 
