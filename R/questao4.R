@@ -1,6 +1,6 @@
 # TI0111 - Homework 2 - Questao 4
 
-fig_dir <- if (dir.exists("figures")) "figures" else "../figures"
+fig_dir <- if (basename(getwd()) == "R") "../figures" else "figures"
 if (!dir.exists(fig_dir)) dir.create(fig_dir, recursive = TRUE)
 
 # ------------------------------------------------------------------------------
@@ -62,13 +62,10 @@ Sxt <- sum((X - x_bar) * (T_cpu - t_bar))
 
 r_manual <- Sxt / sqrt(Sxx * Stt)
 r_cor <- cor(X, T_cpu)
-teste_cor <- cor.test(X, T_cpu)
 
 cat("=== ITEM 2: CORRELACAO DE PEARSON ===\n")
 cat("r (manual) =", sprintf("%.6f", r_manual), "\n")
-cat("r (cor)    =", sprintf("%.6f", r_cor), "\n")
-cat("t-stat     =", sprintf("%.4f", teste_cor$statistic),
-    "| p-valor =", sprintf("%.4e", teste_cor$p.value), "\n\n")
+cat("r (cor)    =", sprintf("%.6f", r_cor), "\n\n")
 
 # ------------------------------------------------------------------------------
 # 3. Item 3: Regressao Linear Simples via OLS (formulas L20 vs lm())
@@ -142,9 +139,14 @@ png(file.path(fig_dir, "q4_residuos.png"), width = 1600, height = 1000, res = 20
 par(mar = c(5, 5, 4, 2))
 plot(T_hat, residuos,
      pch = 19, col = rgb(0.11, 0.29, 0.40, 0.75), cex = 1.05,
+     ylim = c(min(residuos) - 0.8, max(residuos) + 3.2),
      xlab = expression(hat(T) ~ "(temperatura prevista pelo modelo OLS em °C)"),
      ylab = expression("Resíduo " ~ e[i] == T[i] - hat(T)[i] ~ " (°C)"),
      main = "Resíduos vs. Valores Ajustados da Regressão Linear (OLS)",
      cex.lab = 1.1, cex.axis = 1.0)
 abline(h = 0, col = "red", lty = 2, lwd = 2)
+legend("topleft",
+       legend = c("Resíduos observados", "Linha de referência (e = 0)"),
+       col = c(rgb(0.11, 0.29, 0.40, 0.75), "red"),
+       pch = c(19, NA), lty = c(NA, 2), lwd = c(NA, 2), bty = "n", cex = 0.92)
 dev.off()

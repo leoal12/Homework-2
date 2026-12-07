@@ -2,7 +2,7 @@
 
 Esta seção investiga a relação linear entre o número de requisições com processamento adicional ($X$) e a temperatura da CPU ($T$) em condições normais de operação, integrando os modelos probabilísticos estabelecidos nas Questões~1 e~3. Os dados analisados consistem em uma amostra simulada de $n = 100$ observações emparelhadas $(X_i, T_i)$.
 
-Os cálculos numéricos, o ajuste do modelo e os gráficos foram implementados em \textbf{R} (R base, sem pacotes externos), utilizando \rcode{rbinom}, \rcode{runif}, \rcode{cor}, \rcode{cor.test}, \rcode{lm}, \rcode{summary}, \rcode{plot} e \rcode{abline}. O código-fonte completo encontra-se em \rcode{R/questao4.R}. A fundamentação teórica segue as notas de aula sobre covariância, correlação de Pearson e método dos mínimos quadrados ordinários (OLS).
+Os cálculos numéricos, o ajuste do modelo e os gráficos foram implementados em \textbf{R} (R base, sem pacotes externos), utilizando \rcode{rbinom}, \rcode{runif}, \rcode{cor}, \rcode{lm}, \rcode{summary}, \rcode{plot} e \rcode{abline}. O código-fonte completo encontra-se em \rcode{R/questao4.R}. A fundamentação teórica segue as notas de aula sobre covariância, correlação de Pearson e método dos mínimos quadrados ordinários (OLS).
 
 % ------------------------------------------------------------------------------
 \subsection{Geração da Amostra Emparelhada de $X$ e $T$}
@@ -28,13 +28,13 @@ O coeficiente de correlação linear de Pearson amostral mede a direção e a in
 \[
   r_{XT} = \frac{\sum_{i=1}^{n}(x_i - \bar{x})(t_i - \bar{t})}{\sqrt{\sum_{i=1}^{n}(x_i - \bar{x})^2 \sum_{i=1}^{n}(t_i - \bar{t})^2}} \in [-1, 1].
 \]
-*(Observa-se que, embora a covariância amostral das notas de aula utilize divisor $n$ e a função \rcode{cov()} do R utilize $n - 1$, o fator de escala cancela-se no quociente, produzindo exatamente o mesmo valor para $r_{XT}$.)*
+\textit{(Observa-se que, embora a covariância amostral das notas de aula utilize divisor $n$ e a função \rcode{cov()} do R utilize $n - 1$, o fator de escala cancela-se no quociente, produzindo exatamente o mesmo valor para $r_{XT}$.)}
 
-Tanto o cálculo direto pela definição quanto a função \rcode{cor(X, T\_cpu)} em R resultaram em:
+Tanto o cálculo direto pela definição (\rcode{r\_manual}) quanto a função \rcode{cor(X, T\_cpu)} (\rcode{r\_cor}) em R resultaram em:
 \[
   r_{XT} = 0{,}727880.
 \]
-O teste de significância (\rcode{cor.test}) forneceu estatística $t = 10{,}5084$ ($p = 9{,}57 \times 10^{-18}$), indicando correlação linear positiva, moderada a forte e estatisticamente significativa para a amostra simulada. No gráfico de dispersão (Figura~\ref{fig:q4_dispersao_ols}), verifica-se visualmente uma tendência crescente clara: lotes com maior número de requisições que exigem processamento adicional estão associados, em média, a temperaturas mais elevadas da CPU, mantendo-se uma faixa vertical de dispersão em cada valor inteiro de $X$.
+Esse valor positivo indica uma associação linear positiva, de intensidade moderada a forte, na amostra simulada (cuja significância estatística é confirmada pelo teste $t$ sobre a inclinação $\hat{\beta}_1$ em \rcode{summary(modelo)}, apresentado na subseção seguinte). No gráfico de dispersão (Figura~\ref{fig:q4_dispersao_ols}), verifica-se visualmente uma tendência crescente clara: lotes com maior número de requisições que exigem processamento adicional estão associados, em média, a temperaturas mais elevadas da CPU, mantendo-se uma faixa vertical de dispersão em cada valor inteiro de $X$.
 
 % ------------------------------------------------------------------------------
 \subsection{Ajuste da Regressão Linear Simples (OLS)}
@@ -69,11 +69,11 @@ Assim, a reta ajustada é dada por:
 \[
   \hat{T} = 55{,}3137 + 1{,}0388\,X.
 \]
-Os coeficientes estimados aproximaram-se bastante dos parâmetros teóricos do gerador ($\beta_{0,\text{teo}} \approx 55{,}3033$ e $\beta_{1,\text{teo}} \approx 1{,}0303$). A inclinação $\hat{\beta}_1 \approx 1{,}04\,^\circ\text{C/req}$ indica que, em média, cada requisição adicional que exige processamento extra está associada a um aumento estimado de cerca de $1{,}04\,^\circ\text{C}$ na temperatura da CPU. A Figura~\ref{fig:q4_dispersao_ols} exibe os $100$ pontos emparelhados juntamente com a reta OLS ajustada.
+Os coeficientes estimados aproximaram-se bastante dos parâmetros teóricos do gerador ($\beta_{0,\text{teo}} \approx 55{,}3033$ e $\beta_{1,\text{teo}} \approx 1{,}0303$). A inclinação $\hat{\beta}_1 \approx 1{,}04\,^\circ\text{C/req}$ indica que, em média, cada requisição adicional que exige processamento extra está associada a um aumento estimado de cerca de $1{,}04\,^\circ\text{C}$ na temperatura da CPU, e o teste $t$ de \rcode{summary(modelo)} ($t = 10{,}5084$, $p = 9{,}57 \times 10^{-18}$) confirma que esse coeficiente é estatisticamente diferente de zero. A Figura~\ref{fig:q4_dispersao_ols} exibe os $100$ pontos emparelhados juntamente com a reta OLS ajustada.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.78\textwidth]{q4_dispersao_ols.png}
+  \includegraphics[width=0.74\textwidth]{q4_dispersao_ols.png}
   \caption{Gráfico de dispersão da temperatura da CPU ($T$) em função do número de requisições com processamento adicional ($X$) para $n = 100$ pares simulados, com a reta ajustada por OLS.}
   \label{fig:q4_dispersao_ols}
 \end{figure}
@@ -114,12 +114,12 @@ A Tabela~\ref{tab:q4_residuos} e a Figura~\ref{fig:q4_residuos} sintetizam o com
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.78\textwidth]{q4_residuos.png}
+  \includegraphics[width=0.74\textwidth]{q4_residuos.png}
   \caption{Gráfico dos resíduos ($e_i = T_i - \hat{T}_i$) em função dos valores ajustados ($\hat{T}_i$), com linha de referência em $e = 0$.}
   \label{fig:q4_residuos}
 \end{figure}
 
-Observa-se na Figura~\ref{fig:q4_residuos} que os resíduos distribuem-se de forma aproximadamente simétrica ao redor de zero (média numericamente nula e mediana $-0{,}13\,^\circ\text{C}$), sem curvatura sistemática ou efeito funil acentuado ao longo de $\hat{T}_i$, o que indica aderência às hipóteses de linearidade e homoscedasticidade na amostra simulada.
+Observa-se na Figura~\ref{fig:q4_residuos} que os resíduos distribuem-se de forma aproximadamente simétrica ao redor de zero (média numericamente nula e mediana $-0{,}13\,^\circ\text{C}$), sem curvatura sistemática ou efeito funil acentuado ao longo de $\hat{T}_i$, o que indica aderência às hipóteses de linearidade e variância constante dos erros (homoscedasticidade) na amostra simulada.
 
 \textbf{Limitações do modelo linear neste contexto:}
 \begin{enumerate}
