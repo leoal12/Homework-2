@@ -4,12 +4,14 @@ Repositório do Trabalho Computacional 2 da disciplina **Estatística para Engen
 
 ## Integrantes da Equipe
 
+Todas as quatro questões (desenvolvimento teórico, implementação em R, simulações, gráficos e redação do relatório) foram elaboradas e revisadas de forma colaborativa por toda a equipe.
+
 | Nome | Matrícula | Contribuições |
 | :--- | :---: | :--- |
-| Gabriel Sampaio | 580201 | Questão 3 (código em R, gerador de Box-Muller, simulação, histogramas e relatório em LaTeX/PDF) |
-| João Pedro Alencar | 582416 | Questão 4 (código em R, análise de correlação/OLS, gráficos e relatório em LaTeX) |
-| Leonardo Alves | 580988 | Estrutura do repositório e Questão 1 (código em R, gráficos e relatório em LaTeX/PDF) |
-| Noah Antunes | 582280 | Questão 2 (código em R, simulação, gráfico comparativo e relatório em LaTeX/PDF) |
+| Gabriel Sampaio | 580201 | Desenvolvimento teórico, implementação e validação dos scripts em R, e redação/revisão do relatório em LaTeX |
+| João Pedro Alencar | 582416 | Modelagem estatística, análise numérica e geração de gráficos em R, e redação/revisão do relatório em LaTeX |
+| Leonardo Alves | 580988 | Organização do repositório Git, implementação em R, compilação e revisão final do relatório em LaTeX/PDF |
+| Noah Antunes | 582280 | Desenvolvimento teórico, simulações em R, verificação dos resultados e redação/revisão do relatório em LaTeX |
 
 > **Parâmetro da equipe (Questão 1):** maior matrícula $M = 582416 \implies M \bmod 100 = 16 \implies p = 0.05 + \frac{16}{200} = 0.13$.
 
